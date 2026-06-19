@@ -1,7 +1,6 @@
 # Migration Notes
 
-This publishable project was spun out from a working local prototype in
-`/root/gpu-broker`.
+This publishable project was spun out from a working local prototype.
 
 ## Copied And Refactored
 
@@ -23,12 +22,12 @@ This publishable project was spun out from a working local prototype in
 - Host-specific systemd units and helper scripts.
 - Real container IDs, LAN addresses, hostnames, service names, model names, API
   keys, and any personal routing policy.
-- Any unrelated local LiteLLM callback or web-search injection policy.
+- Any unrelated deployment-specific proxy, routing, or request-mutation policy.
 
 ## Run Tests
 
 ```bash
-cd /root/gpu-workload-broker
+cd gpu-workload-broker
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[test]"
@@ -38,7 +37,7 @@ pytest
 ## Publish Later
 
 ```bash
-cd /root/gpu-workload-broker
+cd gpu-workload-broker
 git init
 git add .
 git commit -m "Initial GPU Workload Broker release"
