@@ -1,0 +1,26 @@
+broker:
+  bind:
+    control: 127.0.0.1:19100
+  timezone: UTC
+  state_db: ./state/gpu-broker.sqlite
+  log_file: ./logs/gpu-broker.jsonl
+
+profiles:
+  llama-server:
+    kind: systemd
+    upstream: http://127.0.0.1:18080
+    start:
+      - ["systemctl", "start", "example-llama-server.service"]
+    stop:
+      - ["systemctl", "stop", "example-llama-server.service"]
+    health:
+      url: http://127.0.0.1:18080/health
+      retries: 60
+    vram_required_mb:
+      "0": 16000
+    idle_timeout_off: 30m
+
+routes:
+  - prefix: /proxy/llm
+    profile: llama-server
+    upstream: http://127.0.0.1:18080

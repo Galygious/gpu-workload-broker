@@ -1,0 +1,12 @@
+[Unit]
+Description=GPU Workload Broker Gateway Marker
+After=gpu-broker.service
+Wants=gpu-broker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/true
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,46 @@
+broker:
+  bind:
+    control: 127.0.0.1:19100
+    lan: 198.51.100.10:19100
+  timezone: UTC
+  state_db: ./state/gpu-broker.sqlite
+  log_file: ./logs/gpu-broker.jsonl
+
+profiles:
+  lxc-llm:
+    kind: lxc
+    upstream: http://198.51.100.20:8080
+    start:
+      - ["pct", "exec", "200", "--", "systemctl", "start", "example-llm.service"]
+    stop:
+      - ["pct", "exec", "200", "--", "systemctl", "stop", "example-llm.service"]
+    health:
+      url: http://198.51.100.20:8080/health
+      retries: 60
+    conflicts: ["lxc-image"]
+    vram_required_mb:
+      "0": 12000
+    idle_timeout_off: 30m
+
+  lxc-image:
+    kind: lxc
+    upstream: http://198.51.100.21:8188
+    start:
+      - ["pct", "exec", "201", "--", "systemctl", "start", "example-image-ui.service"]
+    stop:
+      - ["pct", "exec", "201", "--", "systemctl", "stop", "example-image-ui.service"]
+    health:
+      url: http://198.51.100.21:8188/
+      retries: 60
+    conflicts: ["lxc-llm"]
+    vram_required_mb:
+      "0": 10000
+    idle_timeout_off: 15m
+
+routes:
+  - prefix: /proxy/llm
+    profile: lxc-llm
+    upstream: http://198.51.100.20:8080
+  - prefix: /proxy/image
+    profile: lxc-image
+    upstream: http://198.51.100.21:8188

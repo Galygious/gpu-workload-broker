@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Local production artifacts and secrets
+.env
+*.env
+config.yaml
+*.sqlite
+*.sqlite3
+*.db
+*.jsonl
+logs/
+state/
+cache/
+
+# Editor/system files
+.DS_Store
+.idea/
+.vscode/

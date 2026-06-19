@@ -1,0 +1,20 @@
+[Unit]
+Description=GPU Workload Broker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/gpu-workload-broker
+ExecStart=/opt/gpu-workload-broker/.venv/bin/gpu-broker --config /etc/gpu-broker/config.yaml
+Restart=on-failure
+RestartSec=5
+
+# The broker executes configured service-management commands. Tighten these
+# settings only after confirming your commands still have the access they need.
+NoNewPrivileges=false
+
+[Install]
+WantedBy=multi-user.target

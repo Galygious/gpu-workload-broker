@@ -1,0 +1,27 @@
+broker:
+  bind:
+    control: 127.0.0.1:19100
+  timezone: UTC
+  state_db: ./state/gpu-broker.sqlite
+  log_file: ./logs/gpu-broker.jsonl
+
+profiles:
+  nim-tts:
+    kind: docker
+    upstream: http://127.0.0.1:19000
+    start:
+      - ["docker", "start", "example-nim-tts"]
+    stop:
+      - ["docker", "stop", "--time", "30", "example-nim-tts"]
+    health:
+      url: http://127.0.0.1:19000/v1/health/ready
+      timeout_seconds: 2
+      retries: 120
+    vram_required_mb:
+      "0": 10000
+    idle_timeout_off: 20m
+
+routes:
+  - prefix: /proxy/tts
+    profile: nim-tts
+    upstream: http://127.0.0.1:19000

@@ -1,0 +1,60 @@
+broker:
+  bind:
+    control: 127.0.0.1:19100
+    lan: 192.0.2.10:19100
+  timezone: UTC
+  state_db: /var/lib/gpu-broker/state.sqlite
+  log_file: /var/log/gpu-broker/broker.jsonl
+  vram_poll_seconds: 1
+  idle_scan_seconds: 30
+  command_timeout_seconds: 120
+  stop_timeout_seconds: 240
+  start_timeout_seconds: 900
+  drain_timeout_seconds: 1800
+
+profiles:
+  llama-server:
+    kind: systemd
+    upstream: http://127.0.0.1:18080
+    start:
+      - ["systemctl", "start", "llama-server.service"]
+    stop:
+      - ["systemctl", "stop", "llama-server.service"]
+    health:
+      url: http://127.0.0.1:18080/health
+      timeout_seconds: 2
+      retries: 60
+    conflicts: ["tts"]
+    vram_required_mb:
+      "0": 12000
+    idle_timeout_work: 10m
+    idle_timeout_off: 20m
+
+  tts:
+    kind: docker
+    upstream: http://127.0.0.1:19000
+    start:
+      - ["docker", "start", "example-tts"]
+    stop:
+      - ["docker", "stop", "--time", "30", "example-tts"]
+    health:
+      url: http://127.0.0.1:19000/v1/health/ready
+      timeout_seconds: 2
+      retries: 90
+    conflicts: ["llama-server"]
+    vram_required_mb:
+      "0": 8000
+    idle_timeout_work: 5m
+    idle_timeout_off: 15m
+
+routes:
+  - prefix: /proxy/llm
+    profile: llama-server
+    upstream: http://127.0.0.1:18080
+  - prefix: /proxy/tts
+    profile: tts
+    upstream: http://127.0.0.1:19000
+
+non_gpu_services:
+  dashboard:
+    description: Example lightweight service that calls broker routes.

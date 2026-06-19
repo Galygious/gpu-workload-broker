@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+base_url="${GPU_BROKER_URL:-http://127.0.0.1:19100}"
+command="${1:-status}"
+profile="${2:-}"
+
+case "$command" in
+  status)
+    curl -fsS "$base_url/api/status"
+    ;;
+  profiles)
+    curl -fsS "$base_url/api/profiles"
+    ;;
+  acquire)
+    test -n "$profile"
+    curl -fsS -X POST "$base_url/api/acquire/$profile"
+    ;;
+  release)
+    test -n "$profile"
+    curl -fsS -X POST "$base_url/api/release/$profile"
+    ;;
+  lock)
+    test -n "$profile"
+    ttl="${3:-4h}"
+    reason="${4:-manual}"
+    curl -fsS -X POST "$base_url/api/lock/$profile" \
+      -H 'content-type: application/json' \
+      --data "{\"ttl\":\"$ttl\",\"reason\":\"$reason\"}"
+    ;;
+  unlock)
+    test -n "$profile"
+    curl -fsS -X DELETE "$base_url/api/lock/$profile"
+    ;;
+  free)
+    curl -fsS -X POST "$base_url/api/free"
+    ;;
+  reconcile)
+    curl -fsS -X POST "$base_url/api/admin/reconcile"
+    ;;
+  *)
+    echo "usage: $0 {status|profiles|acquire|release|lock|unlock|free|reconcile} [profile] [ttl] [reason]" >&2
+    exit 2
+    ;;
+esac
